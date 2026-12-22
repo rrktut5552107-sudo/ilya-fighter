@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07060f">
+  <meta name="description" content="ИЛЬЯ: ОГОНЬ И ЛЁД — ретро-файтинг в стиле Mortal Kombat и Street Fighter для Dendy. Илья против ледяного ниндзя Крио: огненный шар, телепортация, огненный удар и ультимейт.">
+  <title>ИЛЬЯ: ОГОНЬ И ЛЁД — ретро-файтинг</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="cabinet">
+    <div id="screen-wrap">
+      <canvas id="game" width="480" height="270" aria-label="Игровое поле файтинга «Илья: Огонь и Лёд»"></canvas>
+      <button id="action-btn" class="hidden" type="button">START</button>
+      <div class="scanlines" aria-hidden="true"></div>
+    </div>
+
+    <div id="controls-panel" aria-label="Управление">
+      <div class="pad-group">
+        <span class="pad-title move">Движение</span>
+        <div class="pad-row">
+          <span class="hint"><kbd>A</kbd><kbd>D</kbd> идти</span>
+          <span class="hint"><kbd>W</kbd> прыжок</span>
+          <span class="hint"><kbd>S</kbd> присед</span>
+        </div>
+      </div>
+
+      <div class="pad-group">
+        <span class="pad-title hit">Удары</span>
+        <div class="pad-row">
+          <span class="hint"><kbd>J</kbd> удар рукой</span>
+          <span class="hint"><kbd>D</kbd>+<kbd>J</kbd> огненный удар</span>
+          <span class="hint"><kbd>K</kbd> удар ногой</span>
+          <span class="hint"><kbd>S</kbd>+<kbd>K</kbd> подсечка</span>
+          <span class="hint"><kbd class="wide">ПРОБЕЛ</kbd> блок</span>
+        </div>
+      </div>
+
+      <div class="pad-group">
+        <span class="pad-title fire">Огонь Ильи</span>
+        <div class="pad-row">
+          <span class="hint"><kbd>L</kbd> огненный шар</span>
+          <span class="hint"><kbd>U</kbd> телепортация</span>
+          <span class="hint"><kbd>I</kbd> огненный ультимейт</span>
+        </div>
+      </div>
+
+      <div class="pad-group">
+        <span class="pad-title sys">Система</span>
+        <div class="pad-row">
+          <span class="hint"><kbd class="wide">ENTER</kbd> старт</span>
+          <span class="hint"><kbd>R</kbd> заново</span>
+          <span class="hint"><kbd>P</kbd> пауза</span>
+          <button id="sound-btn" type="button" title="Включить или выключить звук (M)">ЗВУК: ВКЛ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="font.js"></script>
+  <script src="sound.js"></script>
+  <script src="arena.js"></script>
+  <script src="sprites.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
