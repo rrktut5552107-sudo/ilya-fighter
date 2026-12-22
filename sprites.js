@@ -25,7 +25,10 @@
       glove: '#c81e2b', gloveD: '#7a0e18', boot: '#c81e2b', bootD: '#7a0e18',
       belt: '#d0202e', beltD: '#7a0e18',
       head: '#28283c', headD: '#13131e', mask: '#0b0b12', band: '#e82634', bandD: '#8a0f1a',
-      eye: '#ff3b2f', eyeCore: '#fff0a0', glow: '#ff5a2a',
+      eye: '#3a2214', eyeCore: '#ff9a3c', glow: '#ff5a2a',
+      skin: '#f2b98a', skinL: '#ffd9b0', skinD: '#c98a5e',
+      hair: '#bf8a48', hairL: '#e3b56c', hairD: '#84552a', brow: '#6b4220',
+      teeth: '#fff8ee', mouth: '#7a2a20',
       aura: ['#7a1208', '#d92a12', '#ff7a1a', '#ffc93a', '#fff3b0']
     },
     krio: {
@@ -42,8 +45,76 @@
     glove: '#ffffff', gloveD: '#ffc8c8', boot: '#ffffff', bootD: '#ffc8c8', belt: '#ffffff', beltD: '#ffc8c8',
     head: '#ffffff', headD: '#ffe0e0', mask: '#ffd8d8', band: '#ffffff', bandD: '#ffd0d0',
     eye: '#ffffff', eyeCore: '#ffffff', glow: '#ffffff',
+    skin: '#fff4ea', skinL: '#ffffff', skinD: '#ffe0cc',
+    hair: '#fff2d8', hairL: '#ffffff', hairD: '#ffdca8', brow: '#ffe6c8',
+    teeth: '#ffffff', mouth: '#ffd8d0',
     aura: ['#ffe9a0', '#fff3b0', '#ffd23f', '#ff8a1f', '#e8321e']
   };
+
+  // ---------- лицо Ильи (как у героя на фото: короткие русые волосы, открытая улыбка) ----------
+  // Сетка 14x14: r0 — макушка, r13 — шея; колонки 0..13 — от затылка к лицу (герой смотрит вправо).
+  // H/L/D — волосы (основной/блик/тень), B/b/t — красная повязка, S/s/d — кожа (свет/блик/тень),
+  // K — брови, E/e — глаза (карий + огненный блик), W — зубы, M — открытый рот.
+  const ILYA_FACE = [
+    '..HHLLHHHHH...',
+    '.HHHLHHHLHHH..',
+    'HHHLHHHHHLHHH.',
+    'HtBBBBBBBBBBb.',
+    'Hbbbbbbbbbbbb.',
+    'HHdDSDSDSSSSS.',
+    'HdSSKKKSSKKKS.',
+    'HdSSEESSSSEES.',
+    'HdSSEeSSSSEeS.',
+    'HdSSSSSSSSSsS.',
+    'HdSSMWWWWWWMS.',
+    'HdSSSMMMMMMSS.',
+    '.ddSSSSSSSSS..',
+    '...dddddddd...'
+  ];
+  // выражения лица: решительный крик в атаке и перекошенное от боли лицо при уроне
+  const ILYA_FACE_ALT = {
+    shout: { 7: 'HdSSSSSSSSSSS.', 8: 'HdSSEESSSSEES.', 11: 'HdSSMMMMMMMMS.' },
+    pain:  { 7: 'HdSSSSSSSSSSS.', 8: 'HdSSKKSSSSKKSS', 10: 'HdSSSMMMMMMSS.', 11: 'HdSSSSMMMMSSS.' }
+  };
+  function ilyaExpression(f) {
+    if (f.state === 'hurt' || f.state === 'ko') return 'pain';
+    if (f.state === 'attack' && f.attack) return 'shout';
+    return 'calm';
+  }
+  function faceColor(ch, C) {
+    switch (ch) {
+      case 'H': return C.hair;
+      case 'L': return C.hairL;
+      case 'D': return C.hairD;
+      case 'B': return C.band;
+      case 'b': return C.bandD;
+      case 't': return C.trimL;
+      case 'S': return C.skin;
+      case 's': return C.skinL;
+      case 'd': return C.skinD;
+      case 'K': return C.brow;
+      case 'E': return C.eye;
+      case 'e': return C.eyeCore;
+      case 'W': return C.teeth;
+      case 'M': return C.mouth;
+      default: return null;
+    }
+  }
+  function drawIlyaFace(ctx, hx, hy, fl, C, expr) {
+    const alt = ILYA_FACE_ALT[expr];
+    for (let r = 0; r < ILYA_FACE.length; r++) {
+      const row = (alt && alt[r]) || ILYA_FACE[r];
+      for (let c = 0; c < 14; c++) {
+        const ch = row[c];
+        if (ch === '.') continue;
+        const col = faceColor(ch, C);
+        if (!col) continue;
+        const lx = c - 7;
+        const sx = fl > 0 ? hx + lx : hx - lx - 1;
+        px(ctx, sx, hy - 7 + r, 1, 1, col);
+      }
+    }
+  }
 
   // ---------- позы ----------
   // mk(hip, neck, head, elF, haF, elB, haB, knF, ftF, knB, ftB)
@@ -364,26 +435,35 @@
 
     // --- голова ---
     const H = S(pose.head);
-    px(ctx, H[0] - 6, H[1] - 6, 12, 12, C.head);
-    px(ctx, H[0] - 4, H[1] - 6, 8, 2, C.suitL);
-    px(ctx, H[0] - 6, H[1] - 3, 2, 8, C.headD);
-    // маска
-    px(ctx, H[0] - 4, H[1] + 0, 9, 5, C.mask);
-    px(ctx, H[0] - 2, H[1] + 2, 1, 2, C.trimD);
-    px(ctx, H[0] + 1, H[1] + 2, 1, 2, C.trimD);
-    // глаза (светятся)
-    ctx.globalAlpha = 0.28;
-    px(ctx, H[0] - 4, H[1] - 3, 10, 5, C.glow);
-    ctx.globalAlpha = 1;
-    px(ctx, H[0] - 2, H[1] - 1, 3, 2, C.eye);
-    px(ctx, H[0] + 2, H[1] - 1, 4, 2, C.eye);
-    px(ctx, H[0] - 1, H[1] - 1, 1, 2, C.eyeCore);
-    px(ctx, H[0] + 4, H[1] - 1, 1, 2, C.eyeCore);
-    // повязка на лбу
-    px(ctx, H[0] - 6, H[1] - 6, 12, 3, C.band);
-    px(ctx, H[0] - 6, H[1] - 6, 12, 1, C.trimL);
+    if (f.id === 'ilya') {
+      // Илья без маски: открытое лицо героя, короткие русые волосы, красная повязка и улыбка.
+      // Сначала тёмный воротник комбинезона за шеей, затем само лицо по пиксельной сетке.
+      const col0 = fl > 0 ? H[0] - 6 : H[0] - 4;
+      px(ctx, col0, H[1] + 4, 10, 3, C.suit);
+      px(ctx, col0, H[1] + 4, 10, 1, C.headD);
+      drawIlyaFace(ctx, H[0], H[1], fl, C, ilyaExpression(f));
+    } else {
+      px(ctx, H[0] - 6, H[1] - 6, 12, 12, C.head);
+      px(ctx, H[0] - 4, H[1] - 6, 8, 2, C.suitL);
+      px(ctx, H[0] - 6, H[1] - 3, 2, 8, C.headD);
+      // маска
+      px(ctx, H[0] - 4, H[1] + 0, 9, 5, C.mask);
+      px(ctx, H[0] - 2, H[1] + 2, 1, 2, C.trimD);
+      px(ctx, H[0] + 1, H[1] + 2, 1, 2, C.trimD);
+      // глаза (светятся)
+      ctx.globalAlpha = 0.28;
+      px(ctx, H[0] - 4, H[1] - 3, 10, 5, C.glow);
+      ctx.globalAlpha = 1;
+      px(ctx, H[0] - 2, H[1] - 1, 3, 2, C.eye);
+      px(ctx, H[0] + 2, H[1] - 1, 4, 2, C.eye);
+      px(ctx, H[0] - 1, H[1] - 1, 1, 2, C.eyeCore);
+      px(ctx, H[0] + 4, H[1] - 1, 1, 2, C.eyeCore);
+      // повязка на лбу
+      px(ctx, H[0] - 6, H[1] - 6, 12, 3, C.band);
+      px(ctx, H[0] - 6, H[1] - 6, 12, 1, C.trimL);
+    }
     // развевающиеся концы повязки
-    const tail = S([pose.head[0] - 6, pose.head[1] + 4]);
+    const tail = f.id === 'ilya' ? S([pose.head[0] - 7, pose.head[1] + 3]) : S([pose.head[0] - 6, pose.head[1] + 4]);
     for (let k = 0; k < 6; k++) {
       const wv = Math.sin(t * 7 + k * 0.9 + f.animT * 3) * (0.8 + k * 0.45);
       px(ctx, tail[0] - fl * (k * 3 + 1), tail[1] + k * 1.4 + wv, 3, 2, k < 2 ? C.band : C.bandD);
